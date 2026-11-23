@@ -1,0 +1,30 @@
+DECKBRIDGE FOR YOUR FREENOVE SCREEN - PRIVATE APP, REVISION 3
+
+1. Extract this ZIP. Open DeckBridge.app.
+   If macOS blocks this unsigned private build, use System Settings > Privacy &
+   Security > Open Anyway for DeckBridge.app, then open it again.
+2. Choose Install and Trust. It installs only for your user, starts in the
+   background at login, and opens its settings page. No Terminal stays open.
+3. Its settings page is http://127.0.0.1:44661. Port 3000 stays available for
+   LiteLLM. Open ~/Applications/DeckBridge.app to get back to the settings page.
+
+Install and Trust verifies the packaged file checksums, then removes download
+quarantine only from its installed ~/Applications/DeckBridge.app copy so its
+private runtime/libraries do not each need Open Anyway. Gatekeeper stays enabled
+globally. This package has no Apple Developer ID signature or notarization.
+Actual Gatekeeper, login startup and pairing still need testing on your Macs.
+
+Leave existing Elgato installs unchanged until following the current guide.
+Work Mac Stream Deck 7.6.1 has a reported same-host pairing problem; changing the
+admin port does not fix that. The current guide separates the version workaround
+from installing this bridge. Existing Elgato profiles should be exported before
+any owner-chosen version change.
+
+Work and Personal targets stay independent. Existing pairing state is kept in
+~/Library/Application Support/DeckBridge-Freenove/state and survives app updates.
+If you already paired with revision 2, use the same-Mac import instructions in
+the guide before making new pairings; import is optional and never overwrites
+existing state. Never copy state between Macs or upload it. Logs stay in Library/Logs.
+
+Full setup, both Mac downloads and current compatibility notes:
+https://gitea.katrax.xyz/katrax/esp32-platform/src/branch/main/docs/MAC_SETUP.md
