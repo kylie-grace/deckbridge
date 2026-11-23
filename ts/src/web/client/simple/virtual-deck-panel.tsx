@@ -2,7 +2,7 @@
 // The panel polls GET /api/virtual-deck every 2 s while open (no WS event, see the plan).
 import { useEffect, useState } from 'preact/hooks';
 import { Collapsible } from '../components/Collapsible.js';
-import { ToggleRow } from '../components/Fields.js';
+import { SelectField, ToggleRow } from '../components/Fields.js';
 import { DocsLink } from '../components/DocsLink.js';
 import { GhostButton } from '../components/GhostButton.js';
 import { useStore } from '../lib/store.js';
@@ -16,6 +16,9 @@ import { PairingQr, type QrLoader } from './pairing-qr.js';
 const POLL_MS = 2000;
 // Mirrors shared/types.ts VIRTUAL_DOCK_INDEX (MAX_DOCKS - 1): the browser deck's fixed dock.
 const VIRTUAL_DOCK_INDEX = 3;
+const DECK_PROFILES = ['mk2', 'mini'] as const;
+const profileLabel = (profile: string): string =>
+  profile === 'mini' ? 'Stream Deck Mini — 6 keys (3 × 2)' : 'Stream Deck MK.2 — 15 keys (5 × 3)';
 
 /** Seconds left, never negative; the offer disappears at 0. */
 export function secondsLeft(expiresAt: number, now: number): number {
@@ -264,6 +267,13 @@ function VirtualDeckBody({
       await refresh();
       setOffer(created);
     });
+  const selectProfile = (profile: string): Promise<void> =>
+    action.run(async () => {
+      await postJson('/api/virtual-deck', { profile });
+      setOffer(null);
+      await refresh();
+      return 'Layout changed. Clients reconnect; pair the selected model in Elgato if needed.';
+    });
   const cancel = (): Promise<void> =>
     action.run(async () => {
       await postJson('/api/virtual-deck/pairing/cancel');
@@ -294,6 +304,19 @@ function VirtualDeckBody({
       >
         <DocsLink topic="browser-deck" />
       </ToggleRow>
+      <SelectField
+        id="virtual-deck-profile"
+        label="Layout"
+        value={state?.profile}
+        options={DECK_PROFILES}
+        optionLabel={profileLabel}
+        disabled={state === null || action.busy}
+        onChange={(profile) => void selectProfile(profile)}
+      />
+      <p class="multi-deck-note">
+        Changing layout reconnects clients. Each model keeps its own Elgato identity and profiles;
+        pair the selected model in Elgato if needed.
+      </p>
       {state?.lastError && <p class="settings-error">{state.lastError}</p>}
       {state && enabled && (
         <DeckDetails

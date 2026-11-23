@@ -280,6 +280,30 @@ test('bye unauthorized is terminal: no reconnect after close', () => {
   assert.equal(socks.length, 1);
 });
 
+test('model restart permits reconnect; protocol mismatch remains terminal', () => {
+  for (const reconnect of [true, false]) {
+    const { ds, socks, log } = makeSocket();
+    ds.connect();
+    const s = socks[0]!;
+    s.open();
+    s.text(WELCOME);
+    s.text({ t: 'bye', reason: 'upgrade', ...(reconnect ? { reconnect: true } : {}) });
+    s.drop();
+    assert.equal(log.at(-1), reconnect ? 'state:reconnecting' : 'state:stopped');
+    ds.stop();
+  }
+});
+
+test('reconnect hint cannot turn revoked credentials into a retry', () => {
+  const { ds, socks, log } = makeSocket();
+  ds.connect();
+  const s = socks[0]!;
+  s.open();
+  s.text({ t: 'bye', reason: 'revoked', reconnect: true });
+  s.drop();
+  assert.equal(log.at(-1), 'state:stopped');
+});
+
 test('suspend sends releaseAll, closes, and drops input until resume', () => {
   const { ds, socks } = makeSocket();
   ds.connect();

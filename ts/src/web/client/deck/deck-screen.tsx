@@ -258,6 +258,7 @@ export function DeckScreen({
         onReset: () => {
           tracker.releaseAll();
           setDown(new Set());
+          setImages({});
         },
         onWelcome: (w) => {
           setLayout(w.layout);
@@ -275,9 +276,12 @@ export function DeckScreen({
         onClear: (k) => setImages((prev) => ({ ...prev, [k]: undefined })),
         onBrightness: setBrightness,
         onPaired: setPaired,
-        onBye: (reason) => {
+        onBye: (reason, reconnect) => {
           if (reason === 'unauthorized' || reason === 'revoked') onUnauthorized(reason);
-          else setNotice(BYE_NOTICE[reason] ?? null);
+          else
+            setNotice(
+              reconnect ? 'Deck layout changed. Reconnecting…' : (BYE_NOTICE[reason] ?? null),
+            );
         },
       });
       socketRef.current = sock;

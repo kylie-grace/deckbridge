@@ -9,7 +9,14 @@ export interface KeyImages {
   [key: number]: string | undefined;
 }
 
-function KeyImage({ url, rotate }: Readonly<{ url: string; rotate: 0 | 180 }>): preact.JSX.Element {
+function KeyImage({
+  url,
+  layout,
+}: Readonly<{ url: string; layout: DeckLayout }>): preact.JSX.Element {
+  const orientation = layout.imageTransform ?? { rotate: layout.rotate, flipH: false };
+  // CSS applies right to left: rotate clockwise first, reflect in the display axes second.
+  let transform = orientation.rotate === 0 ? undefined : `rotate(${orientation.rotate}deg)`;
+  if (orientation.flipH) transform = `scaleX(-1) rotate(${orientation.rotate}deg)`;
   const currentRef = useRef<string | null>(null);
   const staleRef = useRef<string[]>([]);
   if (currentRef.current !== url) {
@@ -29,7 +36,7 @@ function KeyImage({ url, rotate }: Readonly<{ url: string; rotate: 0 | 180 }>): 
   }, []);
   return (
     <img
-      style={rotate === 180 ? { transform: 'rotate(180deg)' } : undefined}
+      style={transform ? { transform } : undefined}
       src={url}
       alt=""
       draggable={false}
@@ -159,7 +166,7 @@ export function DeckGrid({
           height: `${geometry.size}px`,
         }}
       >
-        {url !== undefined && <KeyImage url={url} rotate={layout.rotate} />}
+        {url !== undefined && <KeyImage url={url} layout={layout} />}
       </div>,
     );
   }

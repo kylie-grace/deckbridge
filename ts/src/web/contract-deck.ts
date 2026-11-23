@@ -9,6 +9,9 @@ export interface DeckLayout {
   keyCount: number;
   /** CSS rotation the page applies to key images (CORA MK.2 images arrive pre-rotated). */
   rotate: 0 | 180;
+  /** Optional v1 extension: rotate clockwise, then reflect horizontally. Overrides rotate.
+   *  Mini BMPs need {rotate:90, flipH:true}; absent means the legacy rotate only. */
+  imageTransform?: { rotate: 0 | 90 | 180 | 270; flipH: boolean };
 }
 
 /** Client → server, JSON text, each ≤ 1024 bytes. `now` is the client's performance.now(). */
@@ -44,7 +47,7 @@ export type DeckServerMsg =
   | { t: 'brightness'; level: number }
   | { t: 'paired'; value: boolean }
   | { t: 'clear'; k: number }
-  | { t: 'bye'; reason: DeckByeReason };
+  | { t: 'bye'; reason: DeckByeReason; reconnect?: true };
 
 /** POST /deck/api/pair body: either the QR `code` or the typed `shortCode`. */
 export interface DeckPairRequest {

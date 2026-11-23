@@ -1,14 +1,22 @@
 import assert from 'tjs:assert';
 import { VirtualDeckDriver } from '../src/main/virtual-deck/virtual-deck-driver.js';
 import { hashJpeg } from '../src/shared/image-hash.js';
+import type { BrowserDeckProfile } from '../src/devices/virtual/browser-deck-profiles.js';
+import { MINI_MODEL } from '../src/devices/elgato/mini.js';
+import { frameOrientation } from '../src/web/server/verify-orientation.js';
+import { generateDeviceIdentity, getOrCreateDeviceIdentity } from '../src/infra/device-identity.js';
+import {
+  VIRTUAL_DECK_DEVICE_KEY,
+  virtualDeckDeviceKey,
+} from '../src/main/virtual-deck/virtual-deck-identity.js';
 import { test, testAsync, summary } from './helpers/harness.js';
 
-function rig(): {
+function rig(profile: BrowserDeckProfile = 'mk2'): {
   driver: VirtualDeckDriver;
   calls: string[];
   events: string[];
 } {
-  const driver = new VirtualDeckDriver('mk2');
+  const driver = new VirtualDeckDriver(profile);
   const calls: string[] = [];
   const events: string[] = [];
   driver.setSink({
@@ -77,6 +85,51 @@ test('layout is the MK.2 grid with the 180° display rotation', () => {
     rotate: 180,
   });
   assert.equal(driver.model.id, 'browser-deck-mk2');
+});
+
+test('Mini uses the existing CORA model and its mirrored quarter-turn BMP orientation', () => {
+  const { driver, calls, events } = rig('mini');
+  assert.deepEqual(driver.layout(), {
+    profile: 'mini',
+    columns: 3,
+    rows: 2,
+    keyCount: 6,
+    rotate: 0,
+    imageTransform: { rotate: 90, flipH: true },
+  });
+  // This is Elgato's hardware-verified pre-orientation, not an assumed MK.2 rotation.
+  // A reflected quarter-turn is its own inverse.
+  assert.deepEqual(driver.layout().imageTransform, frameOrientation('mini'));
+  assert.equal(driver.model.cora.productId, MINI_MODEL.cora.productId);
+  assert.equal(driver.model.cora.advertiseAs, 'mini');
+  assert.deepEqual(
+    [driver.model.keyWidth, driver.model.keyHeight, driver.model.image.format],
+    [80, 80, 'bmp'],
+  );
+  assert.equal(driver.model.usbProductIds.length, 0);
+  const bmp = new Uint8Array([0x42, 0x4d, 1, 2, 3]);
+  driver.renderCoraImage(5, bmp, 'bmp');
+  assert.equal(driver.snapshot().get(5)!.data, bmp, 'BMP bytes are forwarded without transcoding');
+  driver.input(5, 'down');
+  driver.input(5, 'up');
+  assert.deepEqual(calls, ['frame 5 5 bmp']);
+  assert.deepEqual(events, ['5:down', '5:up']);
+});
+
+test('model identities preserve existing MK.2 settings and keep distinct Mini serials', () => {
+  const legacy = generateDeviceIdentity(VIRTUAL_DECK_DEVICE_KEY, 'My original browser deck');
+  legacy.dockSerial = 'custom-dock-serial';
+  const mk2 = getOrCreateDeviceIdentity(virtualDeckDeviceKey('mk2'), 'Unused default', [legacy]);
+  const mini = getOrCreateDeviceIdentity(virtualDeckDeviceKey('mini'), 'Mini', mk2.devices);
+  assert.equal(mk2.identity, legacy);
+  assert.equal(mk2.created, false);
+  assert.ok(mini.created);
+  assert.ok(mini.identity.macAddress !== legacy.macAddress);
+  assert.ok(mini.identity.childSerial.slice(0, 12) !== legacy.childSerial.slice(0, 12));
+  const returned = getOrCreateDeviceIdentity(virtualDeckDeviceKey('mk2'), 'Unused', mini.devices);
+  assert.equal(returned.identity.dockSerial, 'custom-dock-serial');
+  assert.equal(returned.identity.mdnsServiceName, 'My original browser deck');
+  assert.equal(returned.devices.length, 2);
 });
 
 test('renderCoraImage stores the frame and forwards it; snapshot has the latest per key', () => {

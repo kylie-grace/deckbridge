@@ -140,8 +140,8 @@ export class DeckHub {
     for (const s of this.sessions.values()) if (s.tokenId === tokenId) this.bye(s, reason);
   }
 
-  closeAll(reason: DeckByeReason): void {
-    for (const s of this.sessions.values()) this.bye(s, reason);
+  closeAll(reason: DeckByeReason, reconnect = false): void {
+    for (const s of this.sessions.values()) this.bye(s, reason, reconnect);
   }
 
   /** Called every DECK_TICK_MS: hello timeout and liveness (a sleeping phone stops pinging). */
@@ -218,10 +218,10 @@ export class DeckHub {
   }
 
   /** Tell the page why, then close; custom close codes do not survive tjs, `bye` does. */
-  private bye(s: DeckSession, reason: DeckByeReason): void {
+  private bye(s: DeckSession, reason: DeckByeReason, reconnect = false): void {
     if (s.state === 'closed') return;
     try {
-      s.send({ t: 'bye', reason });
+      s.send({ t: 'bye', reason, ...(reconnect ? { reconnect: true as const } : {}) });
     } catch {
       // socket already gone
     }

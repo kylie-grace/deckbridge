@@ -159,6 +159,11 @@ try {
     assert.equal(seen.length, 1);
     await settings.flush();
     assert.deepEqual((await loadSettings(ROOT)).virtualDeck, { enabled: true, profile: 'mk2' });
+    const mini = admin.setConfig({ profile: 'mini' }) as { enabled: boolean; profile: string };
+    assert.equal(mini.enabled, true);
+    assert.equal(mini.profile, 'mini');
+    await settings.flush();
+    assert.deepEqual((await loadSettings(ROOT)).virtualDeck, { enabled: true, profile: 'mini' });
     const bad = new PersistedSettings(`${ROOT}/bad`);
     bad.virtualDeck = { enabled: true, profile: 'bogus' };
     bad.setVirtualDeck({ enabled: true, profile: 'bogus' });

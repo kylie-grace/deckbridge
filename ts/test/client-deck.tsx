@@ -18,6 +18,7 @@ import { QR_LIB } from '../src/web/client/simple/qr-lib.js';
 import { PairingAddressLink } from '../src/web/client/simple/pairing-address-modal.js';
 import { VirtualDeckPanel } from '../src/web/client/simple/virtual-deck-panel.js';
 import type { PairingOffer, VirtualDeckState } from '../src/web/contract-deck.js';
+import { runMiniDeck } from './client-deck-mini.js';
 
 type Check = (condition: boolean, message: string) => void;
 
@@ -405,7 +406,10 @@ async function runVirtualDeckPanel(root: HTMLElement, check: Check): Promise<voi
     if (init?.method === 'POST') {
       posts.push({ url, body: bodyOf(init) });
       if (url === '/api/virtual-deck') {
-        panelState = { ...panelState, enabled: (bodyOf(init) as { enabled: boolean }).enabled };
+        panelState = {
+          ...panelState,
+          ...(bodyOf(init) as { enabled?: boolean; profile?: string }),
+        };
       }
       return Promise.resolve(jsonResponse(200, url.endsWith('/pairing') ? PANEL_OFFER : {}));
     }
@@ -433,6 +437,18 @@ async function runVirtualDeckPanel(root: HTMLElement, check: Check): Promise<voi
     );
     checkPanelBasics(root, check);
     await checkPairingOffer(root, check, () => loadCount);
+    await act(() => {
+      const select = root.querySelector<HTMLSelectElement>('#virtual-deck-profile')!;
+      select.value = 'mini';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await settleAll();
+    check(
+      posts.some(
+        (p) => p.url === '/api/virtual-deck' && (p.body as { profile?: string }).profile === 'mini',
+      ),
+      'Layout selector switches to six-key Mini through the existing admin route',
+    );
 
     await clickSettled(root, '#deck-devices button');
     check(
@@ -726,6 +742,7 @@ async function runClickToPress(root: HTMLElement, check: Check): Promise<void> {
 
 export async function runDeckPage(root: HTMLElement, check: Check): Promise<void> {
   await runDeckScreen(root, check);
+  await runMiniDeck(root, check);
   await runDeckTouchPath(root, check);
   await runPairScreen(root, check);
   await runDeckAppUnauthorized(root, check);

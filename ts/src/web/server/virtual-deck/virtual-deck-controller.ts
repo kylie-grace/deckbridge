@@ -90,6 +90,7 @@ export class VirtualDeckController {
     if (body.profile !== undefined && !isBrowserDeckProfile(body.profile)) {
       return { status: 400, error: 'unknown profile' };
     }
+    if (body.profile !== undefined && body.profile !== cur.profile) this.codes.cancel();
     this.host.settings.setVirtualDeck({
       enabled: body.enabled ?? cur.enabled,
       profile: (body.profile as string | undefined) ?? cur.profile,

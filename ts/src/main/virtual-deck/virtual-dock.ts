@@ -10,8 +10,10 @@ import {
   bindAddr,
   deckPort,
 } from '../../shared/types.js';
-import { BROWSER_DECK_PROFILES } from '../../devices/virtual/browser-deck-profiles.js';
-import { SERIAL_KEY_PREFIX } from '../../infra/device-identity.js';
+import {
+  BROWSER_DECK_PROFILES,
+  type BrowserDeckProfile,
+} from '../../devices/virtual/browser-deck-profiles.js';
 import type { PersistedSettings } from '../../infra/settings.js';
 import {
   DeckHub,
@@ -25,10 +27,9 @@ import { dockSlot } from '../dock-status.js';
 import { Dock } from '../dock.js';
 import type { DockHooks } from '../dock-types.js';
 import { VirtualDeckDriver } from './virtual-deck-driver.js';
+import { virtualDeckDeviceKey } from './virtual-deck-identity.js';
 
-/** `usb:` so settings.json keeps the identity across restarts (see isStableDeviceKey): the
- *  Elgato app keys a device by its serial, so a stable one keeps the profile. */
-export const VIRTUAL_DECK_DEVICE_KEY = `${SERIAL_KEY_PREFIX}virtual-deck-1`;
+export { VIRTUAL_DECK_DEVICE_KEY } from './virtual-deck-identity.js';
 
 /** The slice of DriverManager the browser deck needs. */
 export interface VirtualDockHost {
@@ -90,7 +91,7 @@ export class VirtualDock {
     const want = this.deps.settings.virtualDeck;
     const wanted = want.enabled && !this.deps.getShuttingDown();
     if (this.running && (!wanted || this.running.profile !== want.profile)) {
-      await this.stop(wanted ? 'upgrade' : 'disabled');
+      await this.stop(wanted ? 'upgrade' : 'disabled', wanted);
     }
     if (wanted && !this.running) await this.start(want.profile);
   }
@@ -99,9 +100,12 @@ export class VirtualDock {
     const { controller, settings, host } = this.deps;
     const profile = BROWSER_DECK_PROFILES[profileId as keyof typeof BROWSER_DECK_PROFILES];
     const driver = new VirtualDeckDriver(profileId as keyof typeof BROWSER_DECK_PROFILES);
+    const deviceKey = virtualDeckDeviceKey(profileId as BrowserDeckProfile);
     const identity = settings.getOrCreateIdentity(
-      VIRTUAL_DECK_DEVICE_KEY,
-      `${MDNS_SERVICE_NAME} (Browser)`,
+      deviceKey,
+      profileId === 'mk2'
+        ? `${MDNS_SERVICE_NAME} (Browser)`
+        : `${MDNS_SERVICE_NAME} (Browser Mini)`,
     );
     const slot = dockSlot(VIRTUAL_DOCK_INDEX, identity);
     let dock: Dock | null = null;
@@ -165,16 +169,16 @@ export class VirtualDock {
       'deck',
       `browser deck up: page :${server.port}, dock ${VIRTUAL_DOCK_INDEX} ports ${slot.primaryPort}/${slot.childPort}`,
     );
-    this.deps.onDockConnected?.(VIRTUAL_DOCK_INDEX, VIRTUAL_DECK_DEVICE_KEY);
+    this.deps.onDockConnected?.(VIRTUAL_DOCK_INDEX, deviceKey);
   }
 
-  private async stop(reason: DeckByeReason): Promise<void> {
+  private async stop(reason: DeckByeReason, reconnect = false): Promise<void> {
     const r = this.running;
     if (!r) return;
     this.running = null;
     this.deps.controller.runtime = null;
     const hadPages = r.hub.clients().length > 0;
-    r.hub.closeAll(reason);
+    r.hub.closeAll(reason, reconnect);
     // Closing the listener right away can drop the `bye` still in the socket buffer.
     if (hadPages) await new Promise<void>((done) => setTimeout(done, BYE_FLUSH_MS));
     await r.server.stop().catch(() => undefined);

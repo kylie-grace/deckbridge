@@ -160,6 +160,38 @@ try {
     await page.waitFor(() => page.texts.some((m) => m.t === 'brightness' && m.level === 40));
   });
 
+  await test('changing model releases old keys, retains tokens and restores each stable identity', async () => {
+    const original = registered.get(VIRTUAL_DOCK_INDEX)!.identity!;
+    const page = await pairedPage();
+    const child = children.at(-1)!;
+    page.ws.send(JSON.stringify({ t: 'key', k: 14, s: 'down', now: 2 }));
+    await page.waitFor(() => child.keys.at(-1) === '14:down');
+    const devices = controller.state().devices.length;
+    settings.setVirtualDeck({ enabled: true, profile: 'mini' });
+    await dock3.sync();
+    await page.waitFor(() => page.texts.some((m) => m.t === 'bye'));
+    assert.deepEqual(page.texts.at(-1), { t: 'bye', reason: 'upgrade', reconnect: true });
+    assert.equal(child.keys.at(-1), '14:up');
+    const mini = registered.get(VIRTUAL_DOCK_INDEX)!;
+    assert.equal(mini.status().keyCount, 6);
+    assert.equal(mini.status().deviceKey, 'usb:virtual-deck-1:mini');
+    assert.ok(mini.identity!.childSerial !== original.childSerial);
+    assert.equal(controller.state().devices.length, devices);
+    const miniPage = await pairedPage();
+    assert.deepEqual(miniPage.texts[0]!.layout, {
+      profile: 'mini',
+      columns: 3,
+      rows: 2,
+      keyCount: 6,
+      rotate: 0,
+      imageTransform: { rotate: 90, flipH: true },
+    });
+    settings.setVirtualDeck({ enabled: true, profile: 'mk2' });
+    await dock3.sync();
+    assert.equal(registered.get(VIRTUAL_DOCK_INDEX)!.identity!.childSerial, original.childSerial);
+    assert.equal(registered.get(VIRTUAL_DOCK_INDEX)!.status().keyCount, 15);
+  });
+
   await test('disable → pages get bye disabled, dock removed, port freed', async () => {
     const page = await pairedPage();
     settings.setVirtualDeck({ enabled: false, profile: 'mk2' });

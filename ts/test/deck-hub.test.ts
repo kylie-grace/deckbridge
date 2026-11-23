@@ -1,6 +1,8 @@
 /* eslint-disable sonarjs/no-hardcoded-ip -- fixture addresses, nothing is contacted */
 import assert from 'tjs:assert';
 import { DeckHub, type DeckSource } from '../src/web/server/virtual-deck/deck-hub.js';
+import { VirtualDeckDriver } from '../src/main/virtual-deck/virtual-deck-driver.js';
+import type { BrowserDeckProfile } from '../src/devices/virtual/browser-deck-profiles.js';
 import type { DeckSocket } from '../src/web/server/virtual-deck/deck-session.js';
 import {
   DECK_LIVENESS_TIMEOUT_MS,
@@ -36,13 +38,13 @@ interface Setup {
   snapshot: Map<number, { data: Uint8Array; format: 'jpeg' | 'bmp' }>;
 }
 
-function setup(): Setup {
+function setup(profile: BrowserDeckProfile = 'mk2'): Setup {
   const clock = { t: 10_000 };
   const inputs: string[] = [];
   const failed: string[] = [];
   const snapshot = new Map<number, { data: Uint8Array; format: 'jpeg' | 'bmp' }>();
   const source: DeckSource = {
-    layout: () => ({ profile: 'mk2', columns: 5, rows: 3, keyCount: 15, rotate: 180 }),
+    layout: () => new VirtualDeckDriver(profile).layout(),
     snapshot: () => snapshot,
     brightness: () => 80,
     elgatoPaired: () => true,
@@ -234,6 +236,30 @@ await test('kick closes only that token and releases its keys; closeAll says why
   assert.deepEqual(s.inputs, ['6:down', '6:up']);
   s.hub.closeAll('disabled');
   assert.deepEqual(b.last(), { t: 'bye', reason: 'disabled' });
+});
+
+await test('model restart releases held keys and requests reconnect, then Mini enforces six keys', async () => {
+  const old = setup();
+  const page = await connect(old);
+  send(old.hub, page, { t: 'key', k: 14, s: 'down', now: old.clock.t });
+  old.hub.closeAll('upgrade', true);
+  assert.deepEqual(old.inputs, ['14:down', '14:up']);
+  assert.deepEqual(page.last(), { t: 'bye', reason: 'upgrade', reconnect: true });
+  const mini = setup('mini');
+  const next = await connect(mini);
+  const welcome = next.last()!;
+  assert.deepEqual(welcome.layout, {
+    profile: 'mini',
+    columns: 3,
+    rows: 2,
+    keyCount: 6,
+    rotate: 0,
+    imageTransform: { rotate: 90, flipH: true },
+  });
+  send(mini.hub, next, { t: 'key', k: 5, s: 'down', now: mini.clock.t });
+  send(mini.hub, next, { t: 'key', k: 6, s: 'down', now: mini.clock.t });
+  assert.deepEqual(next.last(), { t: 'bye', reason: 'protocol' });
+  assert.deepEqual(mini.inputs, ['5:down', '5:up']);
 });
 
 summary();
