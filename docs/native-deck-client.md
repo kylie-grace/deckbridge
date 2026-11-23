@@ -147,7 +147,14 @@ from `ts/` with `node build.mjs --test <name> --node` then
 `node scripts/test-client.mjs` with `CHROME_BIN` set. Keep all temporary profiles,
 caches and test artifacts on the approved development volume.
 
-The extended `deck-auth` and `virtual-dock` HTTP/persistence integration tests
-were typechecked, not executed: Node's relay adapter does not provide the full
-txiki server/filesystem runtime. No standalone native host package, real Elgato
-pairing or physical ESP32 validation is claimed by these checks.
+Subsequent Windows qualification provisioned the pinned txiki runtime and built
+native/tray libraries from locked source. All 94 focused txiki tests now pass,
+including `deck-auth`, `deck-server` and `virtual-dock` HTTP/persistence/model
+lifecycle tests; 37 native Rust tests also pass. The standalone Windows executable
+passed real localhost HTTP/WS pairing, Mini→MK.2 switching with a retained token,
+revocation and scope separation. Actual socket bindings were verified loopback
+only, and the test process was stopped. See [Windows build](windows-build.md).
+
+Official Elgato pairing/actions/profiles on both Macs, real FM1 connectivity and
+physical ESP32 application qualification remain owner-run/manual pending.
+These Windows tests do not establish Mac or physical-device compatibility.
