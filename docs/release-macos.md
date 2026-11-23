@@ -47,10 +47,10 @@ local identities and tokens. This preserves that Mac's existing pairings.
    Bonjour advertising through macOS’s existing dns-sd mechanism. The virtual
    dock should be discoverable on the normal LAN; actual Mac discovery is still
    a test. If it is not listed, enter the exact bridge IP/CORA port shown on the
-   virtual card, normally 5349.
+   virtual card, normally 5343.
 
 Configuration stays local on port 3000. Deck traffic uses 44660; Elgato CORA
-normally uses 5349/5350. The launcher enables LAN advertising/listeners only when
+normally uses 5343/5344. The launcher enables LAN advertising/listeners only when
 the owner runs it; packaging did not start a LAN listener or change a firewall.
 It does not remove quarantine, re-sign files or change security policy. Retain
 any blocked-launch/network error and follow normal owner/organization policy.

@@ -10,7 +10,7 @@ Other wrappers, native binaries, JS, ports and login behavior remain unchanged.
 Owner instructions and downloads: [Mac setup](https://gitea.katrax.xyz/katrax/esp32-platform/src/branch/main/docs/MAC_SETUP.md).
 This app replaces the revision2 foreground `.command` workflow. Its fixed admin
 URL is **http://127.0.0.1:44661**, leaving LiteLLM's port3000 alone. Native screen
-transport stays44660 and Elgato CORA normally5349/5350. Mac execution, Gatekeeper,
+transport stays44660 and Elgato CORA normally5343/5344. Mac execution, Gatekeeper,
 background login, Bonjour and official pairing remain owner qualification.
 
 ## Install and everyday use
