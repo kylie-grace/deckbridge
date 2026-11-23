@@ -44,9 +44,9 @@ verify_app() {
         while IFS= read -r line || [ -n "$line" ]; do
             digest=${line%%  *}; relative=${line#*  }
             [ "${#digest}" -eq 64 ] && [ "$relative" != "$line" ] || fail 'Invalid manifest record.'
-            case "$digest" in *[!0-9a-f]*) fail 'Invalid manifest digest.' ;; esac
-            case "$relative" in Contents/*) ;; *) fail 'Manifest path escapes the app.' ;; esac
-            case "/$relative/" in */../*|*/./*|*//*|*\\*) fail 'Non-canonical manifest path.' ;; esac
+            case "$digest" in (*[!0-9a-f]*) fail 'Invalid manifest digest.' ;; esac
+            case "$relative" in (Contents/*) ;; (*) fail 'Manifest path escapes the app.' ;; esac
+            case "/$relative/" in (*/../*|*/./*|*//*|*\\*) fail 'Non-canonical manifest path.' ;; esac
             [ "$relative" != "$MANIFEST" ] && [ -f "$root/$relative" ] && [ ! -L "$root/$relative" ] || fail 'Manifest file is invalid.'
             actual=$(shasum -a 256 "$root/$relative") || fail 'Could not hash package.'
             [ "${actual%% *}" = "$digest" ] || fail 'Package checksum mismatch.'
