@@ -158,3 +158,5 @@ only, and the test process was stopped. See [Windows build](windows-build.md).
 Official Elgato pairing/actions/profiles on both Macs, real FM1 connectivity and
 physical ESP32 application qualification remain owner-run/manual pending.
 These Windows tests do not establish Mac or physical-device compatibility.
+The [Mac handoff](macos-handoff.md) records why the current official release's
+native dylib cannot be mixed with this newer source and gives the manual route.
