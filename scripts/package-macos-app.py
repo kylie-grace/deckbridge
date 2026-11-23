@@ -19,6 +19,7 @@ INPUTS = {
 LABEL = "xyz.katrax.deckbridge-freenove"
 OWNER = "katrax.deckbridge-freenove.v1\n"
 MANIFEST = "Contents/Resources/PAYLOAD-SHA256SUMS"
+PACKAGE_REVISION = 4
 
 
 def digest(data):
@@ -67,12 +68,24 @@ def main():
     parser.add_argument("--base-zip", type=Path, required=True)
     parser.add_argument("--architecture", choices=INPUTS, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--mac-preflight", type=Path, required=True,
+                        help="Recorded owner Mac read-only verification of the exact corrected ARM control")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parent.parent
     if not args.output.resolve().is_relative_to(Path("F:/ESP32Platform").resolve()):
         raise ValueError("New artifacts must stay on approved F: project storage")
     checksum, minimum = INPUTS[args.architecture]
     source, old_info = read_revision2(args.base_zip, args.architecture)
+    preflight_bytes = args.mac_preflight.read_bytes()
+    preflight = json.loads(preflight_bytes)
+    if (type(preflight.get("owner_mac_corrected_verification_exit")) is not int
+            or preflight["owner_mac_corrected_verification_exit"] != 0
+            or preflight.get("in_memory_recipe_exactly_matches_corrected_source") is not True):
+        raise ValueError("Passing actual-Mac read-only verification is required")
+    arm_control = (repo / "scripts/macos/control.sh").read_text(encoding="utf-8")
+    arm_control = arm_control.replace("@@ARCH@@", "arm64").replace("@@MINOS@@", "26").encode()
+    if digest(arm_control) != preflight["corrected_control_sha256_arm64"]:
+        raise ValueError("Control source differs from the exact owner-verified correction")
     files = {"Contents/Resources/bridge/" + name: data for name, data in source.items()}
     # Keep the previous package's bytes/provenance, including its obsolete start
     # command, inside Resources. Only the new app entry/control is user-facing.
@@ -86,15 +99,16 @@ def main():
         "CFBundleIdentifier": LABEL, "CFBundleName": "DeckBridge",
         "CFBundleDisplayName": "DeckBridge", "CFBundleExecutable": "DeckBridge",
         "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.24.2",
-        "CFBundleVersion": "3", "LSUIElement": True, "LSMinimumSystemVersion": f"{minimum}.0",
+        "CFBundleVersion": str(PACKAGE_REVISION), "LSUIElement": True, "LSMinimumSystemVersion": f"{minimum}.0",
         "LSArchitecturePriority": [args.architecture], "LSRequiresNativeExecution": True,
         "NSHighResolutionCapable": True,
         "NSLocalNetworkUsageDescription": "Connect your Freenove screen and advertise its virtual Stream Deck on your local network.",
         "NSBonjourServices": ["_elg._tcp"],
     }, sort_keys=True)
     files["Contents/Resources/INSTALLATION-OWNER"] = OWNER.encode()
+    files["Contents/Resources/CONTROL_PREFLIGHT.json"] = preflight_bytes
     info = {
-        "package_revision": 3, "architecture": args.architecture, "minimum_macos": f"{minimum}.0",
+        "package_revision": PACKAGE_REVISION, "architecture": args.architecture, "minimum_macos": f"{minimum}.0",
         "source_revision2_sha256": checksum,
         "code_commit": old_info["code_commit"], "native_rust_tree": old_info["native_rust_tree"],
         "packaging_commit": subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(),
@@ -104,13 +118,17 @@ def main():
         "developer_id_signed": False, "apple_notarized": False,
         "trust_action": "Explicit Install and Trust removes quarantine only from the verified installed app; no global Gatekeeper change",
         "mach_o_or_javascript_modified": False, "actual_mac_tested": False,
+        "control_preflight": {"owner_mac_corrected_verify_exit": 0,
+                              "corrected_arm_control_sha256": digest(arm_control),
+                              "same_architecture_as_owner_check": args.architecture == "arm64",
+                              "scope": "In-memory control and original R3 resource verification only; no install or bridge launch"},
         "public_distribution_audit_complete": False,
         "files": {name: {"bytes": len(data), "sha256": digest(data)} for name, data in sorted(files.items())},
     }
     files["Contents/Resources/APP_BUILD_INFO.json"] = (json.dumps(info, indent=2) + "\n").encode()
     files[MANIFEST] = "".join(f"{digest(data)}  {name}\n" for name, data in sorted(files.items())).encode()
     readme = (repo / "docs/macos-app-quickstart.txt").read_bytes()
-    name = f"DeckBridge-Freenove-macOS{minimum}-{args.architecture}-app.zip"
+    name = f"DeckBridge-Freenove-macOS{minimum}-{args.architecture}-app-r{PACKAGE_REVISION}.zip"
     args.output.mkdir(parents=True, exist_ok=True)
     archive_path = args.output / name
     if archive_path.exists():

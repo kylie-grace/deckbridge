@@ -1,4 +1,11 @@
-# Private Mac app package, revision 3
+# Private Mac app package, revision 4
+
+R4 fixes the identified R3 control line47 shell syntax error. Exactly three
+runtime pattern lines change to the balanced form supported by Apple's shell.
+The owner ran that exact correction in memory on the work Mac and reported
+verification exit0; no installation occurred during the check. This is scoped
+evidence for parsing/resource verification, not a passed full Mac installation.
+Other wrappers, native binaries, JS, ports and login behavior remain unchanged.
 
 Owner instructions and downloads: [Mac setup](https://gitea.katrax.xyz/katrax/esp32-platform/src/branch/main/docs/MAC_SETUP.md).
 This app replaces the revision2 foreground `.command` workflow. Its fixed admin
@@ -69,7 +76,8 @@ LaunchAgent and moves the owned app to a unique backup; state/logs remain.
 ## Reproduce and qualify
 
 Run `scripts/package-macos-app.py --base-zip <immutable revision2 ZIP>
---architecture arm64|x86_64 --output <new F: output directory>` from the approved
+--architecture arm64|x86_64 --output <new F: output directory>
+--mac-preflight <recorded owner read-only proof JSON>` from the approved
 environment. The input archive digest and every input file are checked. Native
 runtime/libraries, Mini JavaScript, original provenance and all license notices
 remain byte-identical. The app adds three shell wrappers, Info.plist, owner
@@ -84,5 +92,6 @@ tests. No signing keys/certificates or Mac SDKs are part of this Windows build.
 For direct pairing on the same Mac, upstream still reports7.6.1 failure and
 7.6.0 recovery. A relay is an alternative with extra infrastructure; the newer
 Apple-container route is outside these pinned binaries. Follow the current
-owner guide before changing Elgato, and preserve profiles first. Both real Macs
-remain untested. [Upstream report](https://github.com/lukasMega/DeckBridge/issues/257).
+owner guide before changing Elgato, and preserve profiles first. Full installation
+and pairing on both Macs remain untested; the work Mac's corrected read-only
+control check passed. [Upstream report](https://github.com/lukasMega/DeckBridge/issues/257).

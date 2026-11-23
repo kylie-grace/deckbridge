@@ -1,4 +1,8 @@
-DECKBRIDGE FOR YOUR FREENOVE SCREEN - PRIVATE APP, REVISION 3
+DECKBRIDGE FOR YOUR FREENOVE SCREEN - PRIVATE APP, REVISION 4
+
+This corrects the R3 Mac shell syntax error. Only three runtime pattern lines
+changed. The exact corrected control passed read-only verification on the work
+Mac; full app installation, background login and pairing remain unqualified.
 
 1. Extract this ZIP. Open DeckBridge.app.
    If macOS blocks this unsigned private build, use System Settings > Privacy &

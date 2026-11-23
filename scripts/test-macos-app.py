@@ -55,12 +55,35 @@ def inspect(archive, original, architecture, minimum, audit):
             relative = entry.filename.removeprefix("DeckBridge-Freenove/")
             assert files["Contents/Resources/bridge/" + relative] == prior.read(entry), relative
         build = json.loads(files["Contents/Resources/APP_BUILD_INFO.json"])
-        assert build["architecture"] == architecture and build["package_revision"] == 3
+        assert build["architecture"] == architecture and build["package_revision"] == 4
+        assert info["CFBundleVersion"] == "4"
+        preflight = json.loads(files["Contents/Resources/CONTROL_PREFLIGHT.json"])
+        assert preflight["owner_mac_corrected_verification_exit"] == 0
+        assert build["control_preflight"]["same_architecture_as_owner_check"] == (architecture == "arm64")
         assert build["source_revision2_sha256"] == sha(original.read_bytes())
         assert build["admin_url"] == "http://127.0.0.1:44661"
         assert build["deck_port"] == 44660
         assert not build["developer_id_signed"] and not build["apple_notarized"]
         assert not build["actual_mac_tested"] and not build["mach_o_or_javascript_modified"]
+        r3_path = ROOT / "builds/host/deckbridge-macos-app-v3-final" / architecture / f"DeckBridge-Freenove-macOS{minimum}-{architecture}-app.zip"
+        with ZipFile(r3_path) as r3:
+            old_files = {name[len("DeckBridge.app/"):]: r3.read(name)
+                         for name in r3.namelist() if name.startswith("DeckBridge.app/")}
+        expected_plist = plistlib.loads(old_files["Contents/Info.plist"])
+        expected_plist["CFBundleVersion"] = "4"
+        assert info == expected_plist, "No unrelated bundle settings may change"
+        assert set(files) == set(old_files) | {"Contents/Resources/CONTROL_PREFLIGHT.json"}
+        old_control = old_files["Contents/MacOS/control"].decode()
+        corrected = old_control.replace('case "$digest" in *[!0-9a-f]*)', 'case "$digest" in (*[!0-9a-f]*)')
+        corrected = corrected.replace('case "$relative" in Contents/*) ;; *)', 'case "$relative" in (Contents/*) ;; (*)')
+        corrected = corrected.replace('case "/$relative/" in */../*|*/./*|*//*|*\\\\*)', 'case "/$relative/" in (*/../*|*/./*|*//*|*\\\\*)')
+        assert files["Contents/MacOS/control"] == corrected.encode(), "Only the owner-verified 3-line runtime correction is allowed"
+        if architecture == "arm64":
+            assert sha(files["Contents/MacOS/control"]) == preflight["corrected_control_sha256_arm64"]
+        allowed_changes = {"Contents/MacOS/control", "Contents/Info.plist", "Contents/Resources/APP_BUILD_INFO.json", manifest_name}
+        for name, data in old_files.items():
+            if name not in allowed_changes:
+                assert files[name] == data, f"Unrelated R3 payload changed: {name}"
         assert any(name.endswith("IJG-FDCT-NOTICE.txt") for name in files)
         for name in ("DeckBridge", "control", "service"):
             data = files["Contents/MacOS/" + name]
@@ -74,6 +97,8 @@ def inspect(archive, original, architecture, minimum, audit):
         return {"archive": str(archive), "sha256": sha(archive.read_bytes()), "bytes": archive.stat().st_size,
                 "app_files": len(files), "crc_manifest_plist_modes_pass": True,
                 "all_revision2_bytes_preserved": True, "shell_syntax_passed": 3,
+                "only_three_runtime_lines_changed_from_r3": True,
+                "owner_mac_control_preflight_exit": 0,
                 "no_user_state_packaged": True, "actual_mac_tested": False}
 
 
