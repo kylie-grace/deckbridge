@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract unchanged arm64 dylibs from the verified official v0.24.2 archive.
+"""Extract unchanged Mac payloads from the verified official v0.24.2 archive.
 
 This reads data only. It does not execute, relink, re-sign or patch Mach-O files.
 The txiki slim-v26.11.0-1 standalone format is documented in
@@ -15,10 +15,24 @@ import zlib
 from pathlib import Path
 from zipfile import ZipFile
 
-ARCHIVE_SHA = "815537a2a96f2369d871db351444474576417ba14bd0e5ace36f65af6f98a1c8"
-EXPECTED = {
-    "libdeckbridge_native.dylib": "1339f6917d38f6acc7893b4cfbc0019fa26d41b2f3a4d143a6bf4afc353bcde5",
-    "libhidapi.dylib": "7790ca2c8f314e7ee5874ef10a3c3d9f63d43ee30873dcc62ab54d4c03607616",
+PLATFORMS = {
+    "arm64": {
+        "cpu": 0x100000C, "minimum": 26,
+        "archive": "815537a2a96f2369d871db351444474576417ba14bd0e5ace36f65af6f98a1c8",
+        "libraries": {
+            "libdeckbridge_native.dylib": "1339f6917d38f6acc7893b4cfbc0019fa26d41b2f3a4d143a6bf4afc353bcde5",
+            "libhidapi.dylib": "7790ca2c8f314e7ee5874ef10a3c3d9f63d43ee30873dcc62ab54d4c03607616",
+        },
+    },
+    "x86_64": {
+        "cpu": 0x1000007, "minimum": 15,
+        "archive": "fb9e11eb69d85267d5b7edc2809bf42214ded5d43b18d6df34e1bd21e7b732b0",
+        "runtime": "2db854470deb66bcf77df544e93d6896de9fd3afb607d5405749c413ab42f93c",
+        "libraries": {
+            "libdeckbridge_native.dylib": "66712dea292e1a005a049f0308c6973f7ec5908160f53d680a32ed36e5d24911",
+            "libhidapi.dylib": "08539c5a67ab4d0ae8595e975a2d281731f02df4994938cbd9a0787c9f925193",
+        },
+    },
 }
 SOURCE = "https://github.com/lukasMega/DeckBridge/releases/tag/deckbridge-v0.24.2"
 
@@ -27,11 +41,11 @@ def version(n):
     return f"{n >> 16}.{(n >> 8) & 255}.{n & 255}"
 
 
-def macho(data):
-    """Require a complete arm64 dylib; inspect commands, symbols and OS bounds."""
-    magic, cpu, _, kind, count, size, _, _ = struct.unpack_from("<8I", data)
-    if magic != 0xFEEDFACF or cpu != 0x100000C or kind != 6:
-        raise ValueError("not an arm64 MH_DYLIB")
+def macho(data, architecture="arm64", kind=6):
+    """Require a complete matching Mach-O; inspect symbols and OS bounds."""
+    magic, cpu, _, actual_kind, count, size, _, _ = struct.unpack_from("<8I", data)
+    if magic != 0xFEEDFACF or cpu != PLATFORMS[architecture]["cpu"] or actual_kind != kind:
+        raise ValueError("unexpected Mach-O architecture/type")
     if count > 100 or size + 32 > len(data):
         raise ValueError("invalid Mach-O command bounds")
     pos, end = 32, 0
@@ -69,13 +83,13 @@ def macho(data):
     if any(not p.startswith(("/System/Library/", "/usr/lib/")) for p in dependencies):
         raise ValueError("non-system dynamic dependency")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
-            "architecture": "arm64", "exports": sorted(exports),
+            "architecture": architecture, "exports": sorted(exports),
             "dependencies": dependencies, "build_versions": platforms}
 
 
-def extract(archive):
+def read_executable(archive, architecture):
     archive_data = archive.read_bytes()
-    if hashlib.sha256(archive_data).hexdigest() != ARCHIVE_SHA:
+    if hashlib.sha256(archive_data).hexdigest() != PLATFORMS[architecture]["archive"]:
         raise ValueError("official archive digest mismatch")
     with ZipFile(archive) as zipped:
         names = [n for n in zipped.namelist() if n.rsplit("/", 1)[-1] == "deckbridge"]
@@ -87,7 +101,13 @@ def extract(archive):
     start = struct.unpack_from("<I", executable, len(executable) - 4)[0]
     if not 0 < start < len(executable) - 12:
         raise ValueError("invalid bytecode offset")
+    return executable, start
+
+
+def extract(archive, architecture="arm64"):
+    executable, start = read_executable(archive, architecture)
     raw = zlib.decompress(executable[start:-12])
+    expected = PLATFORMS[architecture]["libraries"]
     found, cursor = {}, 0
     while True:
         cursor = raw.find(b"\xcf\xfa\xed\xfe", cursor)
@@ -103,17 +123,17 @@ def extract(archive):
                 continue
             data = raw[cursor:cursor + length]
             try:
-                metadata = macho(data)
+                metadata = macho(data, architecture)
             except (ValueError, UnicodeDecodeError, struct.error):
                 continue
             sha = metadata["sha256"]
-            names = [name for name, expected in EXPECTED.items() if sha == expected]
+            names = [name for name, value in expected.items() if sha == value]
             if len(names) == 1:
                 if names[0] in found:
                     raise ValueError("duplicate payload")
                 found[names[0]] = (data, metadata)
         cursor += 4
-    if set(found) != set(EXPECTED):
+    if set(found) != set(expected):
         raise ValueError("both pinned native payloads were not found")
     return found
 
@@ -122,8 +142,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--architecture", choices=PLATFORMS, default="arm64")
     args = parser.parse_args()
-    found = extract(args.archive)
+    found = extract(args.archive, args.architecture)
+    runtime = None
+    if args.architecture == "x86_64":
+        executable, start = read_executable(args.archive, args.architecture)
+        runtime = executable[:start]
+        runtime_info = macho(runtime, args.architecture, kind=2)
+        if runtime_info["sha256"] != PLATFORMS[args.architecture]["runtime"]:
+            raise ValueError("Intel runtime prefix differs from the pinned official bytes")
+        found["tjs"] = (runtime, runtime_info)
     # Validate all existing files before any write; never silently replace them.
     for name, (data, _) in found.items():
         path = args.output / name
@@ -132,8 +161,12 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     for name, (data, _) in found.items():
         (args.output / name).write_bytes(data)
-    report = {"source": SOURCE, "archive_sha256": ARCHIVE_SHA, "mach_o_modified": False,
-              "libraries": {name: value[1] for name, value in found.items()}}
+    report = {"source": SOURCE, "architecture": args.architecture,
+              "archive_sha256": PLATFORMS[args.architecture]["archive"], "mach_o_modified": False,
+              "libraries": {name: value[1] for name, value in found.items() if name != "tjs"}}
+    if runtime is not None:
+        report["runtime"] = found["tjs"][1]
+        report["runtime_origin"] = "unchanged original executable prefix at the txiki trailer offset"
     (args.output / "extraction.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 

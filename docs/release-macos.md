@@ -1,96 +1,111 @@
-# Private Apple Silicon package: release ABI + Mini
+# Private Mac bridge packages, revision 2
 
-This package targets **Apple Silicon with macOS 26 or newer**. It is assembled
-on Windows and has **not been launched or paired on either Mac**. Host checks
-are preparation, not a Mac compatibility pass. Do not change macOS or Elgato
-to meet this package's requirements.
+Use the package matching the Mac: **Apple Silicon/arm64 needs macOS 26+**;
+**Intel/x86_64 needs macOS 15+**. The owner’s Intel macOS 15.7.3 meets the latter
+requirement. Mac launch, Bonjour discovery and actual Elgato pairing are
+**not yet verified**. No Node, Rust, compiler, Homebrew or login service is needed.
 
-## Install and start
+## Before pairing the Intel Mac
 
-1. Download the private ZIP, compare its SHA-256 with the release's checksum,
-   and extract the whole folder into a writable location such as your Desktop.
-   Keep runtime, native, bundle.js and licenses together.
-2. Confirm Apple Silicon/macOS 26+ in About This Mac. Double-click
-   **Start DeckBridge.command**. Keep its Terminal window open; Ctrl-C stops it.
-   No Node, Rust, compiler, Homebrew, installer or login service is required.
-3. Open **http://127.0.0.1:3000** on that Mac. If 3000 is busy, the Terminal log
-   shows the selected WebUI port. Configuration stays local; deck/CORA listeners
-   accept the LAN. The script does not change a firewall.
-4. In **Settings → Browser deck**, enable **Use a phone or tablet as a deck**.
-   This transport also serves the native touchscreen. Choose Mini 3×2 or MK.2
-   5×3, then **Pair a device** to obtain a single-use five-minute code.
-5. On the touchscreen launch Stream Deck and open Setup. Join its displayed
-   Deck Setup Wi-Fi with the displayed key; visit http://192.168.4.1.
-   Enter normal 2.4 GHz LAN Wi-Fi, select Work Mac or Personal Mac and save that
-   bridge Mac's LAN IPv4, deck port 44660 and pairing code. Do not use the setup
-   address or 127.0.0.1 as bridge host. Close Setup to connect. Save/pair each Mac
-   target independently.
-6. In official Elgato software choose **Add Network Device…**. Use the exact IP
-   and CORA port shown on DeckBridge's virtual-deck card, normally 5349. This is
-   separate from the screen's 44660 connection/pairing code. Configure actions
-   in the official app; both Connected and Elgato Paired states are required.
+Its installed Stream Deck 6.7.3 predates the documented Network Dock feature.
+Elgato introduced Add Network Device support in 7.0.1. For this project, the
+specific manual update candidate is **7.6.0**, called **7.6** on Elgato’s release
+page. The DeckBridge maintainer reports pairing working on 7.6.0;7.6.1 has a
+known same-computer pairing regression. This is evidence for the chosen version,
+not a claim that our Macs have passed pairing.
 
-Only one Mac target/model is active. Use Target on the screen to switch saved
-hosts. Changing Mini/MK.2 restarts the virtual dock and may require Elgato
-re-pairing; each Mac's profiles stay in its own Elgato installation. No physical
-Stream Deck is required. Real icons/actions/holds/pages/reconnect remain tests.
+Export/save existing profiles and preserve the current app/settings backup
+before the owner installs7.6 from its official macOS link. Confirm the resulting
+version is 7.6.0. Do not use an automatic latest-version update or change macOS.
+This package does not install or modify the official app.
+[Network Dock introduction](https://help.elgato.com/hc/en-us/articles/39330355624977-Elgato-Stream-Deck-7-0-1-Release-Notes),
+[7.6 download](https://help.elgato.com/hc/en-us/articles/51156609278737-Elgato-Stream-Deck-7-6-Release-Notes),
+[maintainer’s comparison](https://github.com/lukasMega/DeckBridge/issues/257#issuecomment-6703957107).
 
-If macOS blocks launch/network access, retain the exact error and follow normal
-owner/organization policy. The script does not remove quarantine, re-sign files,
-change security settings, install a service or modify the official Elgato app.
+## Start on either Mac
 
-## Elgato 7.6.1 condition
+If you already used revision1 on this same Mac: stop the old bridge with Ctrl-C,
+extract revision2 into a new folder and copy only that Mac's existing **.state**
+directory into the new DeckBridge-Freenove folder before launching. Finder can
+show hidden files with Command-Shift-period. Keep the old folder as a backup.
+Never copy another Mac's state, upload it or include it in a ZIP: it holds the
+local identities and tokens. This preserves that Mac's existing pairings.
 
-Upstream issue 257 remains open. Its maintainer reports that 7.6.1 rejects a
-bridge on the **same computer**, including its own LAN address; the app on a
-different LAN computer works. We have not tested any Elgato version here.
-Do not automatically downgrade Elgato.
+1. Verify the ZIP checksum and extract the entire folder into a writable
+   location such as Desktop. Keep all its files together.
+2. Double-click **Start DeckBridge.command** and keep Terminal open. Ctrl-C
+   stops it. Paths containing spaces are supported.
+3. Open **http://127.0.0.1:3000** on that Mac; if busy, use the WebUI port printed
+   in Terminal. In Settings → Browser deck, enable **Use a phone or tablet as
+   a deck**. This also enables the native touchscreen transport.
+4. Select Mini3×2 or MK.2 5×3, then Pair a device to create its five-minute code.
+5. In official Elgato software use Add Network Device. Revision2 enables normal
+   Bonjour advertising through macOS’s existing dns-sd mechanism. The virtual
+   dock should be discoverable on the normal LAN; actual Mac discovery is still
+   a test. If it is not listed, enter the exact bridge IP/CORA port shown on the
+   virtual card, normally 5349.
 
-For 7.6.1, the simplest first route is the already host-tested Windows bridge
-on the existing workstation, with official Elgato on the selected Mac. Screen
-and Mac connect to that Windows host by its LAN IP/appropriate ports. Both
-must reach it over the LAN. Keep the other Mac's Elgato app disconnected/quit
-while switching. No DeckBridge Mac install is needed for this route.
-LAN/firewall access must be configured deliberately; no listener was activated
-by this package preparation.
+Configuration stays local on port 3000. Deck traffic uses 44660; Elgato CORA
+normally uses 5349/5350. The launcher enables LAN advertising/listeners only when
+the owner runs it; packaging did not start a LAN listener or change a firewall.
+It does not remove quarantine, re-sign files or change security policy. Retain
+any blocked-launch/network error and follow normal owner/organization policy.
 
-## Provenance and checks
+## Screen Wi-Fi and two independent Mac targets
 
-Original patch 305ba2a inherits a newer native ABI than official v0.24.2.
-This branch starts at release 10c279268d8e95d9306400f6aac85a207777fabf and
-cherry-picks only Mini. Code d0dcbcfeab00440015f1d07862000b2fbe13d1b5 preserves
-the exact official Rust tree 5b011fba006b31ce52deda6d8473f8766888e9a8 and its
-image-transform FFI. No native rebuild, SDK, Mach-O patch or re-signing is used.
+**The Macs can stay on their normal Wi-Fi.** Use a phone for initial onboarding:
 
-Native libraries are extracted unchanged from the digest-verified official
-v0.24.2 arm64 ZIP. The separate runtime is the unmodified official txiki
-slim-v26.11.0-1 arm64 asset. Native exports/load commands and source identity
-were checked. Actual Mach-O minimum OS: native 11, runtime 15, HIDAPI 26.
-The highest requirement determines this package's minimum.
+1. Start both Mac bridges, create each pairing code when needed and note each
+   bridge’s LAN IPv4. On the screen open Stream Deck → Setup.
+2. Join the phone to the displayed Deck Setup hotspot with its displayed key;
+   visit http://192.168.4.1. This supplies the screen’s normal 2.4 GHz Wi-Fi.
+3. Fill Work Mac and Personal Mac separately, using the appropriate bridge
+   IPv4, port 44660 and that bridge’s pairing code. Each target has its own
+   saved token/configuration. Blank password/code fields retain existing values.
+4. Save, close Setup, and return the phone to normal Wi-Fi. The screen now
+   communicates over the normal LAN; the setup hotspot is not its daily network.
+5. Use **Target** on the screen to choose Work or Personal. Two targets are saved;
+   only one is active. Reopen Setup if network/target configuration must change.
 
-The new source passed typecheck, 94 focused txiki host tests and Chrome
-asymmetric Mini/model lifecycle regression checks on Windows. An initial
---node invocation was unsupported by the older build script; corrected txiki
-invocations passed. No Mac binary or actual Elgato pairing was exercised.
+Bonjour lets official Elgato find the bridge; it does not provide the screen’s
+initial Wi-Fi password or automatically fill its bridge IPv4 fields. Each Mac
+keeps its own Elgato profiles and local .state directory. Do not copy tokens
+between Macs. Changing Mini/MK.2 reconnects the dock and may need Elgato re-pairing.
 
-BUILD_INFO.json and SHA256SUMS record inputs/outputs. Reproduce from this branch:
+For same-host 7.6.1, a bridge on a different LAN computer is the known upstream
+workaround. A shared Windows bridge needs one selected Mac app connected at a
+time. It still requires a Network Dock-capable desktop app; hosting elsewhere
+does not add that feature to6.7.3. No app downgrade or relay was performed here.
 
-    cd ts
-    # Set VERSION=0.24.2-freenove.macmini.d0dcbcf and EMBED_NATIVE_LIBS=0.
-    node build.mjs --no-embed
-    cd ..
-    python scripts/extract-release-native.py <official-mac-zip> <native-dir>
-    python scripts/collect-release-crate-notices.py --help
-    python scripts/package-release-macos.py --help
+## Provenance, binaries and checks
 
-Preserve frozen pnpm/Cargo locks. Packaging verifies exact native/FFI identity.
-Notices retain DeckBridge, font/HID, txiki/dependency and checksum-verified
-Cargo license files. jpeg-encoder's IJG attribution/terms come from its original
-published fdct header, not an unverified cache-local Chromium note.
-**This software is based in part on the work of the Independent JPEG Group.**
-Public-distribution licensing clearance remains pending; keep this private.
+Code d0dcbcfeab00440015f1d07862000b2fbe13d1b5 cherry-picks Mini onto official
+release 10c279268d8e95d9306400f6aac85a207777fabf. Rust tree
+5b011fba006b31ce52deda6d8473f8766888e9a8 and native FFI remain identical to that
+release. The JavaScript is unchanged from the revision1 host-tested build.
 
-Primary references:
-[official release](https://github.com/lukasMega/DeckBridge/releases/tag/deckbridge-v0.24.2),
-[same-host issue 257](https://github.com/lukasMega/DeckBridge/issues/257#issuecomment-6763444760),
-[txiki standalone format](https://github.com/lukasMega/txiki.js-with-slim-builds/blob/slim-v26.11.0-1/src/js/run-main/index.js).
+Both architectures use exact native payloads from digest-verified official
+v0.24.2 ZIPs. ARM uses the separate unmodified official txiki runtime. Intel
+has no separate runtime asset: its original unsigned executable prefix is
+copied as data at the documented txiki trailer offset, exactly matching the
+declared Mach-O file end. No Mach-O bytes, load commands or signatures are patched.
+
+Actual minimum OS: ARM native11/runtime15/HIDAPI26; Intel native10.12/runtime15/
+HIDAPI14. The highest requirement determines each package’s minimum. Native
+exports/dependencies, archive/manifest hashes, Unix executable permissions,
+startup syntax and preserved revision1 ZIP bytes are checked. The unchanged
+source previously passed typecheck,94 txiki host tests and Chrome Mini/model
+regressions. These do not establish real Mac compatibility or Bonjour pairing.
+
+BUILD_INFO.json and SHA256SUMS contain exact inputs. Reproduction tools:
+scripts/extract-release-native.py --architecture arm64|x86_64,
+scripts/collect-release-crate-notices.py, scripts/package-release-macos.py.
+For ARM supply its official runtime ZIP; Intel uses the verified extracted prefix.
+Keep frozen locks and build no-embed JS from ts/ with the recorded code version.
+
+Notices retain DeckBridge, fonts/HID, runtime/dependencies and 21 checksum-verified
+Cargo archives. jpeg-encoder’s IJG terms are from its original published fdct
+header. **This software is based in part on the work of the Independent JPEG Group.**
+Public-distribution clearance remains pending; these are private owner artifacts.
+[Official binaries](https://github.com/lukasMega/DeckBridge/releases/tag/deckbridge-v0.24.2),
+[txiki format](https://github.com/lukasMega/txiki.js-with-slim-builds/blob/slim-v26.11.0-1/src/js/run-main/index.js).
