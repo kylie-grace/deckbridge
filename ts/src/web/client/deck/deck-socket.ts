@@ -49,7 +49,7 @@ export interface DeckSocketOptions {
   onBrightness: (level: number) => void;
   onPaired: (value: boolean) => void;
   /** Server closed us for a reason the page must act on (credential gone, protocol mismatch). */
-  onBye: (reason: DeckByeReason) => void;
+  onBye: (reason: DeckByeReason, reconnect?: boolean) => void;
 }
 
 /** Reasons after which retrying cannot help; the page shows the pair screen or an error. */
@@ -231,10 +231,13 @@ export class DeckSocket {
       case 'clear':
         this.o.onClear(msg.k);
         break;
-      case 'bye':
-        if (TERMINAL.includes(msg.reason)) this.stopped = true;
-        this.o.onBye(msg.reason);
+      case 'bye': {
+        // Model switches reuse the listener and token. A protocol-version upgrade stays terminal.
+        const reconnect = msg.reason === 'upgrade' && msg.reconnect === true;
+        if (TERMINAL.includes(msg.reason) && !reconnect) this.stopped = true;
+        this.o.onBye(msg.reason, reconnect);
         break;
+      }
     }
   }
 

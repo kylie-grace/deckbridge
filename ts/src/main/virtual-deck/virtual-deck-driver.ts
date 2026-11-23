@@ -50,12 +50,14 @@ export class VirtualDeckDriver extends EventEmitter implements DockDriver {
   }
 
   layout(): DeckLayout {
+    const imageTransform = BROWSER_DECK_PROFILES[this.profile].imageTransform;
     return {
       profile: this.profile,
       columns: this.model.columns,
       rows: this.model.rows,
       keyCount: this.model.keyCount,
       rotate: this.rotate,
+      ...(imageTransform ? { imageTransform: { ...imageTransform } } : {}),
     };
   }
 
@@ -68,7 +70,7 @@ export class VirtualDeckDriver extends EventEmitter implements DockDriver {
     return this.level;
   }
 
-  /** A press from a page. The index is already an MK.2 index: no key map applies. */
+  /** A press from a page. The index is already row-major for this model: no key map applies. */
   input(keyIndex: number, state: KeyState): void {
     this.emit('key', { keyIndex, state });
   }

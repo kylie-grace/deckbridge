@@ -73,7 +73,13 @@ press **Test**, then use the address shown. DeckBridge never runs commands for y
 - **Green dot:** connected. **Amber dot:** reconnecting.
 - Keep the screen awake using your phone's **Auto-Lock / Screen timeout** settings.
 - Use **Add to Home Screen** for quick access. On iOS, this also opens full screen.
-- Layout: **15 keys (5 × 3)**, without dials or a touch strip.
+- In **Settings → Browser deck → Layout**, choose **Stream Deck Mini: 6 keys
+  (3 × 2)** or **Stream Deck MK.2: 15 keys (5 × 3)**. Neither has dials or a touch strip.
+- Changing layout releases held buttons, restarts the virtual dock and reconnects clients.
+  Each model has its own stable identity; the existing MK.2 identity is preserved.
+  Elgato may require pairing the selected model again. Only one model is active,
+  and the one-dock-per-IP rule still applies. Actual profile retention must be
+  checked against your installed Elgato version.
 
 ## Security
 
@@ -104,6 +110,8 @@ Use **Revoke all** to disconnect everyone.
 | Pairing code | Single-use; expires after **5 minutes** or **5 wrong attempts** |
 
 - All open pages share the same keys and profile.
+- Native clients can use the same [v1 deck protocol](native-deck-client.md);
+  a desktop browser engine is not required.
 - Locking your phone releases held keys within about four seconds.
   Delayed presses are dropped.
 - `--bind 127.0.0.1` blocks access from phones and tablets.
