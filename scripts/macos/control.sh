@@ -127,7 +127,8 @@ install_app() {
     mkdir -p "$HOME/Applications" "$SUPPORT"
     lock="$SUPPORT/.installer-lock"
     mkdir "$lock" 2>/dev/null || fail 'Another install is active; no files were replaced.'
-    trap 'rmdir "$lock" 2>/dev/null || true' EXIT HUP INT TERM
+    trap 'rmdir "$lock" 2>/dev/null || true' EXIT
+    trap 'exit 1' HUP INT TERM
     stage=$(mktemp -d "$HOME/Applications/.DeckBridge-install.XXXXXX")
     ditto "$APP" "$stage/DeckBridge.app"
     verify_app "$stage/DeckBridge.app"

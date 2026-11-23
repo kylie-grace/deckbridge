@@ -1,5 +1,9 @@
 # Private Mac bridge packages, revision 2
 
+These are historical revision2 foreground-package notes. For the current Finder
+app, background login service and fixed admin port44661, use
+[the revision3 app guide](macos-app.md). Existing revision2 ZIPs remain unchanged.
+
 Use the package matching the Mac: **Apple Silicon/arm64 needs macOS 26+**;
 **Intel/x86_64 needs macOS 15+**. The owner’s Intel macOS 15.7.3 meets the latter
 requirement. Mac launch, Bonjour discovery and actual Elgato pairing are

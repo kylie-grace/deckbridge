@@ -1,0 +1,6 @@
+scripts/macos/*.sh text eol=lf
+scripts/package-macos-app.py text eol=lf
+scripts/test-macos-app.py text eol=lf
+scripts/test-macos-install.py text eol=lf
+docs/macos-app.md text eol=lf
+docs/macos-app-quickstart.txt text eol=lf
