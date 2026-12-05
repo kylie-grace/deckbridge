@@ -1,3 +1,5 @@
+> **Freenove / Launcher integration:** read [FREENOVE_PLATFORM.md](FREENOVE_PLATFORM.md) for this branch's changes, build identity, license boundaries and actual qualification. Upstream documentation is preserved below.
+
 <img src="src-tauri/icons/128x128.png" alt="DeckBridge icon" width="96" align="right" />
 
 # DeckBridge
