@@ -1,4 +1,17 @@
-> **Freenove / Launcher integration:** read [FREENOVE_PLATFORM.md](FREENOVE_PLATFORM.md) for this branch's changes, build identity, license boundaries and actual qualification. Upstream documentation is preserved below.
+# DeckBridge macOS package source — Freenove FNK0104S edition
+
+This maintained source edition supports the Freenove touchscreen platform.
+Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for this component's integration, tested version and limitations.
+
+**Recorded status:** Work Mac corrected R3 paired; R4 package/login and Intel qualification incomplete
+
+**Upstream:** [lukasMega/DeckBridge](https://github.com/lukasMega/DeckBridge). Original authorship, Git history and license notices are retained.
+
+**Source license:** `MIT`. Dependencies and assets retain their separate terms.
+
+---
+
+## Preserved README
 
 <img src="src-tauri/icons/128x128.png" alt="DeckBridge icon" width="96" align="right" />
 
