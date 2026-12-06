@@ -5,6 +5,14 @@ Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for t
 
 **Recorded status:** Host tests and Windows build; Mac use follows separate release branch
 
+## What this edition adds
+
+- Provide a hardware-free virtual Mini 3×2 alongside MK.2 5×3 through the Browser/native deck transport.
+- Keep model identities, Mini image orientation and model-change reconnect behavior explicit.
+- Use the official Elgato app's actions, profiles, plugins and images through the existing CORA bridge.
+
+[Support for this fork](SUPPORT_FREENOVE.md) · [Contributing to this edition](CONTRIBUTING_FREENOVE.md)
+
 **Upstream:** [lukasMega/DeckBridge](https://github.com/lukasMega/DeckBridge). Original authorship, Git history and license notices are retained.
 
 **Source license:** `MIT`. Dependencies and assets retain their separate terms.
