@@ -1,6 +1,8 @@
 # Support: DeckBridge development for Freenove
 
-Report this edition's changes to the maintained fork you are using when its Issues feature is enabled. No live repository URL is asserted until the source catalog verifies it.
+[Maintained repository](https://github.com/kylie-grace/deckbridge) · [Platform handbook](https://github.com/kylie-grace/esp32-platform)
+
+Report this edition's changes in [this maintained repository](https://github.com/kylie-grace/deckbridge/issues) when its Issues feature is enabled.
 
 The original upstream authors are credited in [the front page](README.md); they are not responsible for this downstream hardware/platform integration. Use [the fork bug-report template](.github/ISSUE_TEMPLATE/freenove.md) and read [the component guide](FREENOVE_PLATFORM.md) first.
 
