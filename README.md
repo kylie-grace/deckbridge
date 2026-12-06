@@ -5,6 +5,14 @@ Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for t
 
 **Recorded status:** Work Mac corrected R3 paired; R4 package/login and Intel qualification incomplete
 
+## What this edition adds
+
+- Apply Mini/model support to v0.24.2 with its matching native-library ABI.
+- Keep Bonjour discovery, admin port 44661 and Browser deck port 44660 distinct.
+- Provide per-user app/login packaging source; private installer inputs are not a public binary release.
+
+[Support for this fork](SUPPORT_FREENOVE.md) · [Contributing to this edition](CONTRIBUTING_FREENOVE.md)
+
 **Upstream:** [lukasMega/DeckBridge](https://github.com/lukasMega/DeckBridge). Original authorship, Git history and license notices are retained.
 
 **Source license:** `MIT`. Dependencies and assets retain their separate terms.
