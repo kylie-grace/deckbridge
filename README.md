@@ -17,7 +17,7 @@ Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for t
 
 [Support for this fork](SUPPORT_FREENOVE.md) · [Contributing to this edition](CONTRIBUTING_FREENOVE.md)
 
-**Codex-assisted engineering under the owner's direction.** [Credits and original authorship](CREDITS_FREENOVE.md).
+**Engineering assisted by [Codex](https://github.com/codex) under the owner's direction.** [Credits and original authorship](CREDITS_FREENOVE.md).
 
 [Maintained repository](https://github.com/kylie-grace/deckbridge) · [Platform handbook](https://github.com/kylie-grace/freenove-app-deck)
 

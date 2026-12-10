@@ -5,7 +5,7 @@ provides the hardware, and supplies physical observations and owner-run tests.
 Recorded qualification distinguishes those results from source review, host
 tests, successful builds and image verification.
 
-**Codex** assists with the project's engineering: board integration, software,
+**[Codex](https://github.com/codex)** assists with the project's engineering: board integration, software,
 testing, investigation and documentation under that direction. This credit
 identifies AI-assisted project work; it does not make these repositories an
 official OpenAI project or imply that their automation account belongs to OpenAI.
@@ -21,3 +21,17 @@ mailmap-aware Git views while keeping its email and original commit objects.
 Future project commits use the Codex display name with the same project email.
 Historical raw authors, commit IDs and GitHub account associations are not
 rewritten; GitHub views may still show the earlier identity.
+
+New commits containing Codex-assisted work also carry the supported trailer:
+
+```text
+Co-authored-by: Codex <noreply@openai.com>
+```
+
+GitHub associates that co-author email with **[@codex](https://github.com/codex)**.
+This supplies the linked co-author identity; the project email and `.mailmap`
+alone only supplied a display label. The trailer credits new work without
+rewriting historical commits or assigning original upstream work to Codex.
+Repository contributor lists and profile activity follow GitHub's separate
+counting and refresh rules; a profile's repository tab lists owned repositories,
+not every repository in which it has contributed.
