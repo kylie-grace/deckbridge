@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="232" viewBox="0 0 1200 232" role="img" aria-labelledby="title desc">
+<title id="title">DeckBridge for Freenove AppDeck</title>
+<desc id="desc">Original Freenove AppDeck branding illustration; not a hardware screenshot.</desc>
+<!-- Original artwork: ESP32 Platform contributors, 2026. MIT. -->
+<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10101b"/><stop offset="100%" stop-color="#21162c"/></linearGradient><linearGradient id="pink" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff1493"/><stop offset="100%" stop-color="#c77dff"/></linearGradient></defs>
+<rect width="1200" height="232" rx="24" fill="url(#bg)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="34" y="34" width="5" height="164" rx="2.5" fill="#ff1493"/><text x="65" y="61" fill="#c8c1db" font-size="14" letter-spacing="3">FREENOVE APPDECK</text><text x="63" y="129" fill="#faf7ff" font-size="51" font-weight="700">DeckBridge</text><text x="65" y="176" fill="#c8c1db" font-size="20">The connection between your Mac and your deck.</text><rect x="980" y="43" width="160" height="146" rx="27" fill="#171725" stroke="#c8a0ff" stroke-opacity=".45"/><g transform="translate(1019 81) scale(1.25)" fill="none" stroke="#c8a0ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="0" y="9" width="21" height="34" rx="4"/><rect x="43" y="9" width="21" height="34" rx="4"/><path d="M 22 26 h 20 M 28 19 l 7 7 -7 7"/></g>
+</g></svg>
