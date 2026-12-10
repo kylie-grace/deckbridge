@@ -19,7 +19,7 @@ Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for t
 
 **Codex-assisted engineering under the owner's direction.** [Credits and original authorship](CREDITS_FREENOVE.md).
 
-[Maintained repository](https://github.com/kylie-grace/deckbridge)
+[Maintained repository](https://github.com/kylie-grace/deckbridge) · [Platform handbook](https://github.com/kylie-grace/freenove-app-deck)
 
 **Upstream:** [lukasMega/DeckBridge](https://github.com/lukasMega/DeckBridge). Original authorship, Git history and license notices are retained.
 
